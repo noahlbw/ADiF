@@ -33,6 +33,7 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from adif.config import ADiFConfig, VALID_DET_VARIANTS, VALID_STOCH_VARIANTS
+from adif.models.action_prefix import hold_after, prefix_diagonal
 from adif.models.adif_world_model import ADiFWorldModel
 from adif.losses.proper_scoring import compute_probabilistic_losses
 from adif.evaluation.structural_metrics import (
@@ -223,7 +224,8 @@ def test_1_zero_residual_exact_identity_and_param_parity(device: torch.device) -
         ref_out = ref_model(batch, training=False)
 
     for det_var in VALID_DET_VARIANTS:
-        if det_var == "none":
+        if det_var in ("none", "odf_prefix"):
+            # The prefix variant uses a held-plan PointWorld reference, tested below.
             continue
         cfg = ADiFConfig(stage="e1_deterministic", det_variant=det_var, stoch_variant="none")
         model = ADiFWorldModel(pw_base, cfg).to(device).eval()
@@ -236,6 +238,53 @@ def test_1_zero_residual_exact_identity_and_param_parity(device: torch.device) -
         assert max_diff_m == 0.0 and max_diff_norm == 0.0, (
             f"Zero-residual violation for {det_var}: diff_m={max_diff_m}, diff_norm={max_diff_norm}"
         )
+
+
+def test_held_plan_reference_and_prefix_consistency(device: torch.device) -> None:
+    for grippers in (1, 2):
+        batch = build_four_archetype_batch(device, Ns=128)
+        points = batch["scene_flows"][:, :1]
+        robot = batch["robot_flows"]
+        batch_size, steps, robot_points, _ = robot.shape
+        gripper = torch.rand(batch_size, steps, grippers, device=device)
+        commands = gripper.unsqueeze(2).expand(-1, -1, robot_points, -1)
+        velocity = torch.gradient(robot, dim=1)[0]
+        batch["robot_features"] = torch.cat((robot, robot.sin(), robot.cos(), commands,
+                                              velocity, torch.gradient(velocity, dim=1)[0]), dim=-1)
+        distance = torch.cdist(points.expand(-1, steps, -1, -1), robot).amin(-1).transpose(1, 2)
+        scene_grippers = gripper.flatten(1)[:, None, None].expand(-1, 1, points.shape[2], -1)
+        batch["scene_features"] = torch.cat((points, points.cos(), points.sin(), scene_grippers,
+                                              distance[:, None]), dim=-1)
+        base = MockPointWorldBaseModel(device=device)
+        base.robot_proj = nn.Linear(15 + grippers, base.channels).to(device)
+        scene_projection = nn.Linear(batch["scene_features"].shape[-1], base.channels).to(device)
+        base.encode_scene_features = lambda view: scene_projection(view["scene_features"][:, 0])
+        reference = ADiFWorldModel(base, ADiFConfig(stage="e0_frozen_pw", det_variant="none")).to(device).eval()
+        model = ADiFWorldModel(base, ADiFConfig(det_variant="odf_prefix")).to(device).eval()
+        stopped = hold_after(batch, 3)
+        assert "_precomputed_encoded_scene_feat0" not in stopped
+        assert torch.equal(stopped["robot_flows"][:, 4:], robot[:, 3:4].expand_as(robot[:, 4:]))
+        expected_distance = distance[..., 3:4].expand_as(distance[..., 4:])
+        assert torch.equal(stopped["scene_features"][:, 0, :, -steps + 4:], expected_distance)
+
+        with torch.no_grad():
+            baseline = reference(hold_after(batch, 0), training=False)["scene_flows"]
+            torch.testing.assert_close(model(batch, training=False)["scene_flows"], baseline, rtol=0, atol=0)
+            nn.init.normal_(model.interaction_graph.motion_decoder[-1].weight, std=0.01)
+            factual = model(batch, training=False)["scene_flows"]
+            changed = model(stopped, training=False)["scene_flows"]
+            torch.testing.assert_close(changed[:, :4], factual[:, :4], rtol=1e-5, atol=1e-6)
+            assert (changed[:, 4:] - factual[:, 4:]).abs().amax().item() > 1e-5
+            # The packed input and a stale full-plan cache must not leak into earlier diagonal frames.
+            predict = lambda view: reference(view, training=False)["scene_flows"]
+            diagonal = prefix_diagonal(batch, predict)
+            stopped_diagonal = prefix_diagonal(stopped, predict)
+            torch.testing.assert_close(diagonal[:, :4], stopped_diagonal[:, :4], rtol=1e-5, atol=1e-6)
+            torch.testing.assert_close(diagonal[:, -1], predict(batch)[:, -1])
+
+        model(batch, training=True)["scene_flows"][:, 1:].square().mean().backward()
+        grad = model.interaction_graph.motion_decoder[-1].weight.grad
+        assert grad is not None and torch.isfinite(grad).all() and grad.abs().max() > 0
 
 
 def test_2_closed_form_covariance_and_exact_zero_mean(device: torch.device) -> None:
@@ -543,6 +592,7 @@ def main() -> None:
         print(f"GPU: {torch.cuda.get_device_name(device)}")
     print(f"==================================================================")
     test_1_zero_residual_exact_identity_and_param_parity(device)
+    test_held_plan_reference_and_prefix_consistency(device)
     test_2_closed_form_covariance_and_exact_zero_mean(device)
     test_3_bf16_amp_all_stages_and_stochastic_variants(device)
     test_4_coupled_tray_box_learning_and_shuffle_knockout(device)

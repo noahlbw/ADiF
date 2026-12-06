@@ -1,0 +1,287 @@
+{
+  "dataset": "PointWorld WebDataset, BEHAVIOR Dev-8, train split; first 32 loader batches, 4 workers, batch size 4, seed 42",
+  "base": "PointWorld-Large large-droid+behavior/model-best.pt",
+  "weights": "lie_odf_no_graph_dev8_4k_adif_head_best.pt",
+  "hardware": "one NVIDIA H200 NVL",
+  "protocol": "Cut after frame 3 or 6 and hold the terminal robot pose. Rebuild release features. Common Torch seed per pair; same-input replay estimates inference repeatability. Each variant uses the same checkpoint without retraining.",
+  "units": "Euclidean distance in mm, pooled over valid scored point-frames. Factual EPE excludes frame 0. Suffix response is a distance between predictions without a counterfactual ground truth.",
+  "runs": {
+    "hold_train128": {
+      "clips": 128,
+      "episodes": 5,
+      "clips_per_task": {
+        "task-0004": 32,
+        "task-0003": 32,
+        "task-0001": 32,
+        "task-0002": 32
+      },
+      "clips_per_episode": {
+        "task-0001_episode_00010960": 32,
+        "task-0002_episode_00022060": 32,
+        "task-0003_episode_00032240": 18,
+        "task-0003_episode_00032250": 14,
+        "task-0004_episode_00040600": 32
+      },
+      "sorted_clip_keys_sha256": "669b4f32ee3fc31d66ad10c23c8af724ece095c36ba7254edf03e9b8a55cac17",
+      "scored_points_and_frames": {
+        "odf_no_graph/cut3": {
+          "moving/prefix_drift": 95145,
+          "moving/repeat_drift": 95145,
+          "moving/suffix_response": 224232,
+          "moving/factual_prefix_epe": 95145,
+          "moving/hold_prefix_epe": 95145,
+          "moving/factual_epe": 319377,
+          "static/prefix_drift": 3833367,
+          "static/repeat_drift": 3833367,
+          "static/suffix_response": 8942296,
+          "static/factual_prefix_epe": 3833367,
+          "static/hold_prefix_epe": 3833367,
+          "static/factual_epe": 12775663
+        },
+        "odf_no_graph/cut6": {
+          "moving/prefix_drift": 189638,
+          "moving/repeat_drift": 189638,
+          "moving/suffix_response": 129739,
+          "moving/factual_prefix_epe": 189638,
+          "moving/hold_prefix_epe": 189638,
+          "moving/factual_epe": 319377,
+          "static/prefix_drift": 7667386,
+          "static/repeat_drift": 7667386,
+          "static/suffix_response": 5108277,
+          "static/factual_prefix_epe": 7667386,
+          "static/hold_prefix_epe": 7667386,
+          "static/factual_epe": 12775663
+        },
+        "odf_prefix/cut3": {
+          "moving/prefix_drift": 95145,
+          "moving/repeat_drift": 95145,
+          "moving/suffix_response": 224232,
+          "moving/factual_prefix_epe": 95145,
+          "moving/hold_prefix_epe": 95145,
+          "moving/factual_epe": 319377,
+          "static/prefix_drift": 3833367,
+          "static/repeat_drift": 3833367,
+          "static/suffix_response": 8942296,
+          "static/factual_prefix_epe": 3833367,
+          "static/hold_prefix_epe": 3833367,
+          "static/factual_epe": 12775663
+        },
+        "odf_prefix/cut6": {
+          "moving/prefix_drift": 189638,
+          "moving/repeat_drift": 189638,
+          "moving/suffix_response": 129739,
+          "moving/factual_prefix_epe": 189638,
+          "moving/hold_prefix_epe": 189638,
+          "moving/factual_epe": 319377,
+          "static/prefix_drift": 7667386,
+          "static/repeat_drift": 7667386,
+          "static/suffix_response": 5108277,
+          "static/factual_prefix_epe": 7667386,
+          "static/hold_prefix_epe": 7667386,
+          "static/factual_epe": 12775663
+        }
+      },
+      "metrics_mm": {
+        "odf_no_graph/cut3": {
+          "moving/prefix_drift": 1.8556603742024065,
+          "moving/repeat_drift": 0.2990741546362054,
+          "moving/suffix_response": 84.94488845759243,
+          "moving/factual_prefix_epe": 4.219687310425799,
+          "moving/hold_prefix_epe": 3.915959628240585,
+          "moving/factual_epe": 8.561801668571894,
+          "static/prefix_drift": 0.298582578085824,
+          "static/repeat_drift": 0.04006209817013893,
+          "static/suffix_response": 0.953742977335337,
+          "static/factual_prefix_epe": 0.3799492077821674,
+          "static/hold_prefix_epe": 0.33636916649650633,
+          "static/factual_epe": 0.822729554111246
+        },
+        "odf_no_graph/cut6": {
+          "moving/prefix_drift": 2.6236403971511026,
+          "moving/repeat_drift": 0.42092087911402903,
+          "moving/suffix_response": 61.19840773008373,
+          "moving/factual_prefix_epe": 5.9940683551603815,
+          "moving/hold_prefix_epe": 5.8923942016006645,
+          "moving/factual_epe": 8.561801668571894,
+          "static/prefix_drift": 0.3195811428762694,
+          "static/repeat_drift": 0.06065362662169229,
+          "static/suffix_response": 0.8890915195226278,
+          "static/factual_prefix_epe": 0.5570410669517604,
+          "static/hold_prefix_epe": 0.5416302656401453,
+          "static/factual_epe": 0.822729554111246
+        },
+        "odf_prefix/cut3": {
+          "moving/prefix_drift": 0.2891055916807601,
+          "moving/repeat_drift": 0.29070248478643523,
+          "moving/suffix_response": 0.7764237579187276,
+          "moving/factual_prefix_epe": 44.23811097861208,
+          "moving/hold_prefix_epe": 44.23479341243847,
+          "moving/factual_epe": 113.98143346330774,
+          "static/prefix_drift": 0.04634193521670368,
+          "static/repeat_drift": 0.04576068666410342,
+          "static/suffix_response": 0.12914008559807263,
+          "static/factual_prefix_epe": 0.21231924655554632,
+          "static/hold_prefix_epe": 0.21370459572976924,
+          "static/factual_epe": 0.5298430127222608
+        },
+        "odf_prefix/cut6": {
+          "moving/prefix_drift": 0.38058105269669773,
+          "moving/repeat_drift": 0.4631565935146816,
+          "moving/suffix_response": 0.8702067693985093,
+          "moving/factual_prefix_epe": 75.35177232498964,
+          "moving/hold_prefix_epe": 75.3251109653321,
+          "moving/factual_epe": 113.98143346330774,
+          "static/prefix_drift": 0.06949761222376158,
+          "static/repeat_drift": 0.06674767007685459,
+          "static/suffix_response": 0.15970402016656515,
+          "static/factual_prefix_epe": 0.35299766330195126,
+          "static/hold_prefix_epe": 0.3521763560020976,
+          "static/factual_epe": 0.5298430127222608
+        }
+      }
+    },
+    "hold_diagonal_train128": {
+      "clips": 128,
+      "episodes": 5,
+      "clips_per_task": {
+        "task-0003": 32,
+        "task-0002": 32,
+        "task-0001": 32,
+        "task-0004": 32
+      },
+      "clips_per_episode": {
+        "task-0001_episode_00010960": 32,
+        "task-0002_episode_00022060": 32,
+        "task-0003_episode_00032240": 18,
+        "task-0003_episode_00032250": 14,
+        "task-0004_episode_00040600": 32
+      },
+      "sorted_clip_keys_sha256": "669b4f32ee3fc31d66ad10c23c8af724ece095c36ba7254edf03e9b8a55cac17",
+      "scored_points_and_frames": {
+        "odf_no_graph/cut3": {
+          "moving/prefix_drift": 95145,
+          "moving/repeat_drift": 95145,
+          "moving/suffix_response": 224232,
+          "moving/factual_prefix_epe": 95145,
+          "moving/hold_prefix_epe": 95145,
+          "moving/factual_epe": 319377,
+          "static/prefix_drift": 3833367,
+          "static/repeat_drift": 3833367,
+          "static/suffix_response": 8942296,
+          "static/factual_prefix_epe": 3833367,
+          "static/hold_prefix_epe": 3833367,
+          "static/factual_epe": 12775663
+        },
+        "odf_no_graph/cut6": {
+          "moving/prefix_drift": 189638,
+          "moving/repeat_drift": 189638,
+          "moving/suffix_response": 129739,
+          "moving/factual_prefix_epe": 189638,
+          "moving/hold_prefix_epe": 189638,
+          "moving/factual_epe": 319377,
+          "static/prefix_drift": 7667386,
+          "static/repeat_drift": 7667386,
+          "static/suffix_response": 5108277,
+          "static/factual_prefix_epe": 7667386,
+          "static/hold_prefix_epe": 7667386,
+          "static/factual_epe": 12775663
+        },
+        "odf_prefix/cut3": {
+          "moving/prefix_drift": 95145,
+          "moving/repeat_drift": 95145,
+          "moving/suffix_response": 224232,
+          "moving/factual_prefix_epe": 95145,
+          "moving/hold_prefix_epe": 95145,
+          "moving/factual_epe": 319377,
+          "static/prefix_drift": 3833367,
+          "static/repeat_drift": 3833367,
+          "static/suffix_response": 8942296,
+          "static/factual_prefix_epe": 3833367,
+          "static/hold_prefix_epe": 3833367,
+          "static/factual_epe": 12775663
+        },
+        "odf_prefix/cut6": {
+          "moving/prefix_drift": 189638,
+          "moving/repeat_drift": 189638,
+          "moving/suffix_response": 129739,
+          "moving/factual_prefix_epe": 189638,
+          "moving/hold_prefix_epe": 189638,
+          "moving/factual_epe": 319377,
+          "static/prefix_drift": 7667386,
+          "static/repeat_drift": 7667386,
+          "static/suffix_response": 5108277,
+          "static/factual_prefix_epe": 7667386,
+          "static/hold_prefix_epe": 7667386,
+          "static/factual_epe": 12775663
+        },
+        "prefix_diagonal": {
+          "moving/factual_epe": 319377,
+          "static/factual_epe": 12775663
+        }
+      },
+      "metrics_mm": {
+        "odf_no_graph/cut3": {
+          "moving/prefix_drift": 1.852238598653667,
+          "moving/repeat_drift": 0.2798555644554376,
+          "moving/suffix_response": 84.95789513434089,
+          "moving/factual_prefix_epe": 4.221994945903033,
+          "moving/hold_prefix_epe": 3.9151745783105962,
+          "moving/factual_epe": 8.572330378562997,
+          "static/prefix_drift": 0.3009067129145906,
+          "static/repeat_drift": 0.04025394160768987,
+          "static/suffix_response": 0.9601680417349633,
+          "static/factual_prefix_epe": 0.3812389590600245,
+          "static/hold_prefix_epe": 0.3363551618940744,
+          "static/factual_epe": 0.8247597104085846
+        },
+        "odf_no_graph/cut6": {
+          "moving/prefix_drift": 2.5861820403524067,
+          "moving/repeat_drift": 0.4073704280057614,
+          "moving/suffix_response": 61.152767771612574,
+          "moving/factual_prefix_epe": 6.002906551757007,
+          "moving/hold_prefix_epe": 5.860918603446645,
+          "moving/factual_epe": 8.572330378562997,
+          "static/prefix_drift": 0.31883383660792336,
+          "static/repeat_drift": 0.062131154120211904,
+          "static/suffix_response": 0.8816561285758587,
+          "static/factual_prefix_epe": 0.5601563364240325,
+          "static/hold_prefix_epe": 0.5462575025748906,
+          "static/factual_epe": 0.8247597104085846
+        },
+        "odf_prefix/cut3": {
+          "moving/prefix_drift": 0.2953591385183793,
+          "moving/repeat_drift": 0.27578093496713363,
+          "moving/suffix_response": 0.8634652779957568,
+          "moving/factual_prefix_epe": 44.24660401180517,
+          "moving/hold_prefix_epe": 44.25409602758838,
+          "moving/factual_epe": 113.92171333674976,
+          "static/prefix_drift": 0.047199029881728756,
+          "static/repeat_drift": 0.04672785009781792,
+          "static/suffix_response": 0.12533765314845757,
+          "static/factual_prefix_epe": 0.21366237652952577,
+          "static/hold_prefix_epe": 0.21197863744126647,
+          "static/factual_epe": 0.5278566683615356
+        },
+        "odf_prefix/cut6": {
+          "moving/prefix_drift": 0.46262536858791603,
+          "moving/repeat_drift": 0.4289018463326697,
+          "moving/suffix_response": 1.0456567073272929,
+          "moving/factual_prefix_epe": 75.3252653636903,
+          "moving/hold_prefix_epe": 75.28070320607448,
+          "moving/factual_epe": 113.92171333674976,
+          "static/prefix_drift": 0.06745900562775997,
+          "static/repeat_drift": 0.06699777917661803,
+          "static/suffix_response": 0.15337348529146932,
+          "static/factual_prefix_epe": 0.3538921683814663,
+          "static/hold_prefix_epe": 0.35228263956170947,
+          "static/factual_epe": 0.5278566683615356
+        },
+        "prefix_diagonal": {
+          "moving/factual_epe": 8.589543507642016,
+          "static/factual_epe": 0.8055885846141613
+        }
+      }
+    }
+  },
+  "checkpoint_sha256": "de7c6a2da35cb21a8503f33d092f9af08c4ec85b7468c2a4994d01f97c044f90"
+}

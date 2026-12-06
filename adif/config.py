@@ -20,6 +20,7 @@ VALID_DET_VARIANTS = (
     "se3_grouping",      # G1 Baseline: Softmax mutually-exclusive rigid SE(3) grouping (SE3-Nets style)
     "slot_static",       # G1 Baseline: Action-agnostic Slot-Attention static factor decomposition
     "odf_no_graph",      # Ablation: Overlapping Dynamical Factors without interaction graph
+    "odf_prefix",        # Single-pass deterministic factors conditioned on robot actions through each time
     "odf_static_graph",  # Ablation: Overlapping Dynamical Factors + t=0 static geometry graph (no robot gate)
     "odf_random_graph",  # Ablation: Overlapping Dynamical Factors + random fixed candidate edges
     "adif_det",          # Ours (E1): Action-Aware ODF (Sigmoid) + Trajectory-Swept Action-Gated Graph (TAG-Graph)
@@ -88,6 +89,8 @@ class ADiFConfig:
             raise ValueError(f"Invalid stage '{self.stage}'. Must be one of {VALID_STAGES}")
         if self.det_variant not in VALID_DET_VARIANTS:
             raise ValueError(f"Invalid det_variant '{self.det_variant}'. Must be one of {VALID_DET_VARIANTS}")
+        if self.det_variant == "odf_prefix" and (self.stage != "e1_deterministic" or self.stoch_variant != "none"):
+            raise ValueError("odf_prefix predicts deterministic action-conditioned trajectories in E1")
         if self.stoch_variant not in VALID_STOCH_VARIANTS:
             raise ValueError(f"Invalid stoch_variant '{self.stoch_variant}'. Must be one of {VALID_STOCH_VARIANTS}")
         if self.assign_mode not in ("sigmoid", "softmax"):

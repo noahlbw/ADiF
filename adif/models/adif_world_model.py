@@ -14,6 +14,7 @@ import torch.nn as nn
 from adif.config import ADiFConfig
 from adif.models.pw_backbone_hook import PointWorldBackboneHook
 from adif.models.odf_factorizer import ActionAwareOverlappingFactorizer
+from adif.models.action_prefix import hold_after, robot_features_to_date
 from adif.models.tag_graph import TrajectorySweptInteractionGraph
 from adif.models.det_baselines import (
     PointwiseResidualMLPHead,
@@ -61,7 +62,7 @@ class ADiFWorldModel(nn.Module):
         self.det_baseline_head: Optional[nn.Module] = None
 
         need_factor_graph_scaffold = (
-            cfg.det_variant in ("odf_no_graph", "odf_static_graph", "odf_random_graph", "adif_det")
+            cfg.det_variant in ("odf_no_graph", "odf_prefix", "odf_static_graph", "odf_random_graph", "adif_det")
             or (
                 cfg.stoch_variant not in ("none", "heteroscedastic_point")
                 and cfg.det_variant == "none"
@@ -74,6 +75,7 @@ class ADiFWorldModel(nn.Module):
                 "odf_static_graph": "static_graph",
                 "odf_random_graph": "random_graph",
                 "odf_no_graph": "no_graph",
+                "odf_prefix": "no_graph",
                 "none": "tag_graph",
             }
             self.factorizer = ActionAwareOverlappingFactorizer(
@@ -252,7 +254,11 @@ class ADiFWorldModel(nn.Module):
         encoded_scene_feat0: Optional[torch.Tensor] = None,
         num_samples_override: Optional[int] = None,
     ) -> Dict[str, Any]:
-        ctx = self.backbone.forward_backbone(data_dict, encoded_scene_feat0=encoded_scene_feat0)
+        prefix_model = self.cfg.det_variant == "odf_prefix"
+        if prefix_model and encoded_scene_feat0 is not None:
+            raise ValueError("odf_prefix encodes the neutral robot plan internally")
+        reference = hold_after(data_dict, 0) if prefix_model else data_dict
+        ctx = self.backbone.forward_backbone(reference, encoded_scene_feat0=encoded_scene_feat0)
         dom_idx = ctx["dom_idx"]
         scene_coord0 = ctx["scene_coord0"]
         scene_exists0 = ctx["scene_exists0"]
@@ -290,6 +296,16 @@ class ADiFWorldModel(nn.Module):
                     robot_coord_seq=robot_coord_seq,
                     robot_exists=robot_exists,
                 )
+                if prefix_model:
+                    # The scene representation and factor support come from the initial hold.
+                    # Inject each real robot token into the recurrent update at its own time.
+                    actual = self.pw.normalize_robot_features(robot_features_to_date(data_dict))
+                    held = self.pw.normalize_robot_features(reference["robot_features"])
+                    with torch.autocast(device_type=actual.device.type, enabled=False):
+                        raw_change = self.pw.robot_proj(actual.float()) - self.pw.robot_proj(held.float())
+                    padded_robot_feat = padded_robot_feat + raw_change
+                    robot_coord_seq = data_dict["robot_flows"]
+                    robot_exists = data_dict["robot_exists"].reshape(robot_coord_seq.shape[:-1]).bool()
                 graph_out = self.interaction_graph(
                     odf_out,
                     scene_coord0,
