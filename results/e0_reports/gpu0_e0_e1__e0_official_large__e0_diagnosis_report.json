@@ -1,0 +1,31 @@
+{
+  "num_evaluated_clips": 612,
+  "overall_l2_moved_mean": 0.012199759264184798,
+  "overall_l2_static_mean": 0.0011608385994727572,
+  "top10pct_worst_l2_moved_mean": 0.04472655567683672,
+  "adjacent_region_residual_corr_mean": 0.7062788069604121,
+  "adjacent_region_abs_corr_mean": 0.7548125446476726,
+  "distant_region_abs_corr_mean": 0.6531317836660986,
+  "top20_worst_clip_keys": [
+    "task-0000_episode_00000520-300:311",
+    "task-0000_episode_00000950-245:256",
+    "task-0000_episode_00001750-150:161",
+    "task-0000_episode_00000130-215:226",
+    "task-0000_episode_00002260-160:171",
+    "task-0000_episode_00002660-205:216",
+    "task-0000_episode_00000220-270:281",
+    "task-0000_episode_00002740-140:151",
+    "task-0000_episode_00000480-235:246",
+    "task-0000_episode_00001150-210:221",
+    "task-0000_episode_00002730-195:206",
+    "task-0000_episode_00000030-150:161",
+    "task-0000_episode_00001790-145:156",
+    "task-0000_episode_00000660-180:191",
+    "task-0000_episode_00001540-235:246",
+    "task-0000_episode_00002730-160:171",
+    "task-0000_episode_00000290-205:216",
+    "task-0000_episode_00000880-290:301",
+    "task-0000_episode_00000420-240:251",
+    "task-0000_episode_00000410-235:246"
+  ]
+}

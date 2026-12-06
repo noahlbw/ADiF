@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.tar
+*.tar.zst
+*.h5
+*.hdf5
+*.log
+wandb/
+.vscode/
+.idea/
+.DS_Store
+eval_logs/
